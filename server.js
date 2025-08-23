@@ -10,18 +10,18 @@ app.use(express.json({ limit: "1mb" }));
  * Add your Netlify domain + localhost for testing
  */
 const ALLOW_ORIGINS = [
-  "http://localhost:3000",
-  "http://127.0.0.1:5500",
-  "https://islamresearch.netlify.app"
+    "http://localhost:3000",
+    "http://127.0.0.1:5500",
+    "https://islamresearch.netlify.app"
 ];
 app.use(cors({
-  origin: (origin, callback) => {
-    if (!origin || ALLOW_ORIGINS.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error("Not allowed by CORS"));
+    origin: (origin, callback) => {
+        if (!origin || ALLOW_ORIGINS.includes(origin)) {
+            callback(null, true);
+        } else {
+            callback(new Error("Not allowed by CORS"));
+        }
     }
-  }
 }));
 
 /**
@@ -29,18 +29,18 @@ app.use(cors({
  * These must be configured in Render dashboard
  */
 const {
-  SMTP_HOST,
-  SMTP_PORT = 587,
-  SMTP_USER,
-  SMTP_PASS,
-  TO_EMAIL,
-  FROM_EMAIL,
-  APP_NAME = "Islam Research – Quiz"
+    SMTP_HOST,
+    SMTP_PORT = 587,
+    SMTP_USER,
+    SMTP_PASS,
+    TO_EMAIL,
+    FROM_EMAIL,
+    APP_NAME = "Islam Research – Quiz"
 } = process.env;
 
 // Warn if any are missing
 if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS || !TO_EMAIL || !FROM_EMAIL) {
-  console.warn("⚠️ Missing SMTP/EMAIL env vars. Emails may fail to send.");
+    console.warn("⚠️ Missing SMTP/EMAIL env vars. Emails may fail to send.");
 }
 
 /**
@@ -48,21 +48,26 @@ if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS || !TO_EMAIL || !FROM_EMAIL) {
  */
 let transporter = null;
 if (SMTP_HOST && SMTP_USER && SMTP_PASS) {
-  transporter = nodemailer.createTransport({
-    host: SMTP_HOST,
-    port: Number(SMTP_PORT),
-    secure: Number(SMTP_PORT) === 465, // true if using port 465
-    auth: { user: SMTP_USER, pass: SMTP_PASS }
-  });
+    transporter = nodemailer.createTransport({
+        host: SMTP_HOST,
+        port: Number(SMTP_PORT),
+        secure: Number(SMTP_PORT) === 465, // true if using port 465
+        auth: { user: SMTP_USER, pass: SMTP_PASS }
+    });
 
-  // Verify SMTP connection
-  transporter.verify((err, success) => {
-    if (err) {
-      console.error("❌ SMTP connection failed:", err.message);
-    } else {
-      console.log("✅ SMTP verified");
-    }
-  });
+    // Verify SMTP connection
+    transporter.verify((err, success) => {
+        if (err) {
+            console.error("❌ SMTP connection failed:", err.message);
+        } else {
+            console.log("✅ SMTP verified with:");
+            console.log("   Host:", SMTP_HOST);
+            console.log("   Port:", SMTP_PORT);
+            console.log("   User:", SMTP_USER);
+            console.log("   From:", FROM_EMAIL);
+            console.log("   To:", TO_EMAIL);
+        }
+    });
 }
 
 /**
@@ -74,52 +79,52 @@ app.get("/", (_req, res) => res.send("Backend is running ✅"));
  * ✅ Quiz submission endpoint
  */
 app.post("/submit", async (req, res) => {
-  try {
-    const payload = req.body || {};
-    const {
-      name,
-      email,
-      phone,
-      score,
-      total,
-      totalTimeMs,
-      perQuestion = [],
-      startedAt,
-      finishedAt,
-      userAgent
-    } = payload;
+    try {
+        const payload = req.body || {};
+        const {
+            name,
+            email,
+            phone,
+            score,
+            total,
+            totalTimeMs,
+            perQuestion = [],
+            startedAt,
+            finishedAt,
+            userAgent
+        } = payload;
 
-    const totalTime = msToClock(totalTimeMs);
+        const totalTime = msToClock(totalTimeMs);
 
-    // Email subject
-    const subject = `[${APP_NAME}] ${name || "User"} – ${score}/${total} (${totalTime})`;
+        // Email subject
+        const subject = `[${APP_NAME}] ${name || "User"} – ${score}/${total} (${totalTime})`;
 
-    // Plain text email body
-    const lines = [
-      `Name: ${name || "-"}`,
-      `Email: ${email || "-"}`,
-      `Phone: ${phone || "-"}`,
-      `Score: ${score}/${total}`,
-      `Total time: ${totalTime}`,
-      `Started: ${startedAt || "-"}`,
-      `Finished: ${finishedAt || "-"}`,
-      `User-Agent: ${userAgent || "-"}`,
-      "",
-      "Per-question breakdown:"
-    ];
-    perQuestion.forEach((d, i) => {
-      lines.push(
-        `Q${i + 1}: ${d.q}`,
-        `  Correct: ${d.correct}`,
-        `  Your answer: ${d.your || "(no answer)"}`,
-        `  Time: ${msToClock(d.time)} • ${d.ok ? "Correct" : "Incorrect"}`,
-        ""
-      );
-    });
-    const text = lines.join("\n");
+        // Plain text email body
+        const lines = [
+            `Name: ${name || "-"}`,
+            `Email: ${email || "-"}`,
+            `Phone: ${phone || "-"}`,
+            `Score: ${score}/${total}`,
+            `Total time: ${totalTime}`,
+            `Started: ${startedAt || "-"}`,
+            `Finished: ${finishedAt || "-"}`,
+            `User-Agent: ${userAgent || "-"}`,
+            "",
+            "Per-question breakdown:"
+        ];
+        perQuestion.forEach((d, i) => {
+            lines.push(
+                `Q${i + 1}: ${d.q}`,
+                `  Correct: ${d.correct}`,
+                `  Your answer: ${d.your || "(no answer)"}`,
+                `  Time: ${msToClock(d.time)} • ${d.ok ? "Correct" : "Incorrect"}`,
+                ""
+            );
+        });
+        const text = lines.join("\n");
 
-    // HTML version of email
-    const html = `
+        // HTML version of email
+        const html = `
       <h2>${APP_NAME} – Quiz result</h2>
       <p><strong>Name:</strong> ${escapeHtml(name || "-")}<br/>
          <strong>Email:</strong> ${escapeHtml(email || "-")}<br/>
@@ -143,37 +148,37 @@ app.post("/submit", async (req, res) => {
       `).join("")}
     `;
 
-    // Send email if transporter is configured
-    if (transporter) {
-      await transporter.sendMail({
-        to: TO_EMAIL,
-        from: FROM_EMAIL,
-        subject,
-        text,
-        html
-      });
-    }
+        // Send email if transporter is configured
+        if (transporter) {
+            await transporter.sendMail({
+                to: TO_EMAIL,
+                from: FROM_EMAIL,
+                subject,
+                text,
+                html
+            });
+        }
 
-    res.json({ ok: true });
-  } catch (err) {
-    console.error("❌ Error in /submit:", err);
-    res.status(500).json({ ok: false, error: "server_error" });
-  }
+        res.json({ ok: true });
+    } catch (err) {
+        console.error("❌ Error in /submit:", err);
+        res.status(500).json({ ok: false, error: "server_error" });
+    }
 });
 
 /**
  * ✅ Utility functions
  */
 function msToClock(ms = 0) {
-  const s = Math.floor(ms / 1000);
-  const m = Math.floor(s / 60);
-  const r = s % 60;
-  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    const s = Math.floor(ms / 1000);
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
 }
 function escapeHtml(s) {
-  return String(s).replace(/[&<>'"]/g, c =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", "\"": "&quot;" }[c])
-  );
+    return String(s).replace(/[&<>'"]/g, c =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", "\"": "&quot;" }[c])
+    );
 }
 
 /**
@@ -181,6 +186,6 @@ function escapeHtml(s) {
  */
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`✅ Server running on port ${PORT}`);
-  console.log("✅ Allowed origins:", ALLOW_ORIGINS);
+    console.log(`✅ Server running on port ${PORT}`);
+    console.log("✅ Allowed origins:", ALLOW_ORIGINS);
 });
