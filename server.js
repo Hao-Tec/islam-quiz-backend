@@ -14,8 +14,8 @@ const {
     SMTP_PORT = 587,
     SMTP_USER,
     SMTP_PASS,
-    TO_EMAIL,          // your friend's inbox
-    FROM_EMAIL,        // from address (often same as SMTP_USER)
+    TO_EMAIL,          
+    FROM_EMAIL,       
     APP_NAME = "Islam Research – Quiz"
 } = process.env;
 
@@ -50,7 +50,6 @@ app.post("/submit", async (req, res) => {
 
         const totalTime = msToClock(totalTimeMs);
 
-        // Build simple text + HTML
         const subject = `[${APP_NAME}] Quiz result: ${score}/${total} (${totalTime})`;
         const lines = [
             `Score: ${score}/${total}`,
@@ -122,3 +121,4 @@ function escapeHtml(s) {
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`✅ Server on :${PORT}`));
+
