@@ -1,0 +1,15 @@
+{
+  "name": "islam-quiz-backend",
+  "version": "1.0.0",
+  "description": "Backend for Islam Research Quiz app",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "nodemailer": "^6.9.4"
+  }
+}
