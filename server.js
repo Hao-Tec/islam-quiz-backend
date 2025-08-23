@@ -1,9 +1,18 @@
 import express from "express";
 import cors from "cors";
 import nodemailer from "nodemailer";
+import rateLimit from "express-rate-limit";
 
 const app = express();
 app.use(express.json({ limit: "1mb" }));
+
+// ===== Rate Limiter =====
+const submitLimiter = rateLimit({
+  windowMs: 1 * 60 * 1000, // 1 minute
+  max: 10,
+  message: { ok: false, error: "Too many requests, try again later" }
+});
+app.use("/submit", submitLimiter);
 
 /**
  * ✅ CORS Setup (allowed frontend URLs)
@@ -188,4 +197,5 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
     console.log(`✅ Server running on port ${PORT}`);
     console.log("✅ Allowed origins:", ALLOW_ORIGINS);
+
 });
